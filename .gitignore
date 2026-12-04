@@ -1,0 +1,23 @@
+node_modules/
+__pycache__/
+*.pyc
+*.respaldo*
+*.backup*
+*.bak
+*.save*
+*.con-error
+*.funcional
+*.wav
+*.mp3
+.env
+.env.*
+!.env.example
+.DS_Store
+
+# Videos generados: conservar solo la carpeta
+/videos/*
+!/videos/.gitkeep
+
+# Respaldos antiguos
+/server.js.*
+/generar_video_respaldo.py
