@@ -1,4 +1,18 @@
-const c=document.querySelector("#lienzo"),x=c.getContext("2d"),buy=document.querySelector("#compra"),sell=document.querySelector("#venta"),bg=document.querySelector("#fondo"),status=document.querySelector("#estado"),btn=document.querySelector("#generar"),vid=document.querySelector("#video"),link=document.querySelector("#descargar");let image=null,oldURL=null;
+const fecha = new Intl.DateTimeFormat("es-BO", {
+  timeZone: "America/La_Paz",
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric"
+}).format(new Date());
+
+const texto =
+  `Hoy, ${fecha}, presentamos la cotización del peso argentino frente al boliviano. ` +
+  `El precio de compra es de ${buy.value} bolivianos. ` +
+  `El precio de venta es de ${sell.value} bolivianos. ` +
+  `Estos son los valores informados para hoy. ` +
+  `Síguenos para conocer las próximas actualizaciones. ` +
+  `También se realizan transferencias.`;
 function dateText(){return new Intl.DateTimeFormat("es-BO",{timeZone:"America/La_Paz",day:"2-digit",month:"long",year:"numeric"}).format(new Date()).toUpperCase()}
 function flagAR(a,b){x.fillStyle="#74acdf";x.fillRect(a,b,100,20);x.fillStyle="#fff";x.fillRect(a,b+20,100,22);x.fillStyle="#74acdf";x.fillRect(a,b+42,100,20);x.fillStyle="#f5c542";x.beginPath();x.arc(a+50,b+31,7,0,7);x.fill()}
 function flagBO(a,b){x.fillStyle="#d52b1e";x.fillRect(a,b,100,21);x.fillStyle="#f9e300";x.fillRect(a,b+21,100,20);x.fillStyle="#007934";x.fillRect(a,b+41,100,21)}
