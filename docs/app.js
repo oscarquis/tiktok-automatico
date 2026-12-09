@@ -12,6 +12,70 @@ bg.addEventListener("change",()=>{let f=bg.files&&bg.files[0];if(!f)return;let u
 btn.addEventListener("click",()=>{let a=Number(buy.value),b=Number(sell.value);if(!(a>0&&b>0)){status.textContent="Ingresa compra y venta válidas.";return}if(b<a){status.textContent="La venta no debería ser menor que la compra.";return}if(!window.MediaRecorder||!c.captureStream){status.textContent="Tu navegador no permite grabar. Prueba Chrome actualizado.";return}
 btn.disabled=true;link.hidden=true;vid.hidden=true;status.textContent="Grabando 10 segundos. Mantén esta página abierta.";let stream=c.captureStream(30),track=stream.getVideoTracks()[0],mime=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(t=>MediaRecorder.isTypeSupported(t));let rec;try{rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined)}catch(e){stream.getTracks().forEach(t=>t.stop());status.textContent="No se pudo iniciar la grabación.";btn.disabled=false;return}
 let chunks=[],start=0;rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};rec.onerror=()=>{recording=false;if(rafId)cancelAnimationFrame(rafId);stream.getTracks().forEach(t=>t.stop());status.textContent="Error al grabar. Intenta nuevamente.";btn.disabled=false};
-rec.onstop=()=>{recording=false;if(rafId)cancelAnimationFrame(rafId);stream.getTracks().forEach(t=>t.stop());let blob=new Blob(chunks,{type:rec.mimeType||"video/webm"});if(blob.size<50000){status.textContent=`Archivo muy pequeño: ${(blob.size/1024).toFixed(1)} KB. Repite con Chrome en primer plano.`;btn.disabled=false;return}if(oldURL)URL.revokeObjectURL(oldURL);oldURL=URL.createObjectURL(blob);vid.src=oldURL;vid.hidden=false;link.href=oldURL;link.hidden=false;status.textContent=`Video listo: ${(blob.size/1024).toFixed(1)} KB. Reprodúcelo antes de descargar.`;btn.disabled=false};
+
+rec.onstop = async () => {
+  recording = false;
+  if (rafId) cancelAnimationFrame(rafId);
+  stream.getTracks().forEach(t => t.stop());
+
+  const blob = new Blob(chunks, {
+    type: rec.mimeType || "video/webm"
+  });
+
+  if (blob.size < 50000) {
+    status.textContent = "El video es demasiado pequeño. Intenta nuevamente.";
+    btn.disabled = false;
+    return;
+  }
+
+  status.textContent = "Enviando video a Render para agregar la voz de Marcelo...";
+  btn.disabled = true;
+
+  try {
+    const texto =
+      `Cotización del día. Peso argentino. ` +
+      `Compra: ${buy.value} bolivianos. ` +
+      `Venta: ${sell.value} bolivianos. ` +
+      `Valores expresados en bolivianos. ` +
+      `Consulta la cotización antes de operar.`;
+
+    const datos = new FormData();
+    datos.append("video", new File([blob], "cotizacion.webm", {
+      type: "video/webm"
+    }));
+    datos.append("texto", texto);
+
+    const respuesta = await fetch(
+      "https://tiktok-voz-api.onrender.com/generar",
+      {
+        method: "POST",
+        body: datos
+      }
+    );
+
+    if (!respuesta.ok) {
+      const error = await respuesta.text();
+      throw new Error(error);
+    }
+
+    const mp4 = await respuesta.blob();
+
+    if (oldURL) URL.revokeObjectURL(oldURL);
+    oldURL = URL.createObjectURL(mp4);
+
+    vid.src = oldURL;
+    vid.hidden = false;
+    link.href = oldURL;
+    link.download = "cotizacion-con-voz.mp4";
+    link.hidden = false;
+
+    status.textContent = "¡Video MP4 con voz de Marcelo listo! Reprodúcelo antes de descargar.";
+  } catch (error) {
+    status.textContent = "Error al generar la voz: " + error.message;
+  }
+
+  btn.disabled = false;
+};
+
 recording=true;const tick=now=>{if(!recording)return;if(!start)start=now;let t=(now-start)/1000;draw(t);if(track&&track.requestFrame)track.requestFrame();if(t>=10){if(rec.state==="recording")rec.stop();return}rafId=requestAnimationFrame(tick)};rec.start(500);rafId=requestAnimationFrame(tick)});
 preview();
