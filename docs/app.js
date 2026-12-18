@@ -1,4 +1,3 @@
-
 const c = document.querySelector("#lienzo");
 const x = c.getContext("2d");
 const buy = document.querySelector("#compra");
@@ -8,8 +7,8 @@ const status = document.querySelector("#estado");
 const btn = document.querySelector("#generar");
 const vid = document.querySelector("#video");
 const link = document.querySelector("#descargar");
+const API_VOZ = "https://tiktok-voz-api.onrender.com/voz";
 
-const API_VOZ = "https://bicycle-funk-corn-adipex.trycloudflare.com/voz";
 const DURACION = 26;
 
 let image = null;
