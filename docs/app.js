@@ -4,18 +4,17 @@ const x = c.getContext("2d");
 const buy = document.querySelector("#compra");
 const sell = document.querySelector("#venta");
 const bg = document.querySelector("#fondo");
-const audioInput = document.querySelector("#audio");
 const status = document.querySelector("#estado");
 const btn = document.querySelector("#generar");
 const vid = document.querySelector("#video");
 const link = document.querySelector("#descargar");
 
+const API_VOZ = "https://bicycle-funk-corn-adipex.trycloudflare.com/voz";
+const DURACION = 26;
+
 let image = null;
 let oldURL = null;
 let recording = false;
-let rafId = null;
-
-const DURACION = 26;
 
 function dateText() {
   return new Intl.DateTimeFormat("es-BO", {
@@ -162,22 +161,16 @@ bg.addEventListener("change", () => {
 });
 
 btn.addEventListener("click", async () => {
-  const a = Number(buy.value);
-  const b = Number(sell.value);
-  const audioFile = audioInput.files && audioInput.files[0];
+  const compra = Number(buy.value);
+  const venta = Number(sell.value);
 
-  if (!(a > 0 && b > 0)) {
+  if (!(compra > 0 && venta > 0)) {
     status.textContent = "Ingresa compra y venta válidas.";
     return;
   }
 
-  if (b < a) {
+  if (venta < compra) {
     status.textContent = "La venta no debería ser menor que la compra.";
-    return;
-  }
-
-  if (!audioFile) {
-    status.textContent = "Selecciona primero el audio MP3.";
     return;
   }
 
@@ -194,24 +187,67 @@ btn.addEventListener("click", async () => {
   let canvasStream;
   let mixedStream;
   let source;
-  let rafIdLocal;
   let rec;
   let chunks = [];
+  let rafId;
   let stopped = false;
 
+  function cleanup() {
+    if (stopped) return;
+    stopped = true;
+    recording = false;
+
+    if (rafId) cancelAnimationFrame(rafId);
+
+    if (canvasStream) {
+      canvasStream.getTracks().forEach(track => track.stop());
+    }
+
+    if (mixedStream) {
+      mixedStream.getTracks().forEach(track => track.stop());
+    }
+
+    if (audioContext && audioContext.state !== "closed") {
+      audioContext.close();
+    }
+  }
+
   try {
-    status.textContent = "Preparando voz y video...";
+    status.textContent = "Generando voz con los precios ingresados...";
+
+    const response = await fetch(API_VOZ, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        compra: buy.value,
+        venta: sell.value
+      })
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.error || "El servidor no pudo generar la voz.");
+    }
+
+    const audioBlob = await response.blob();
+
+    if (!audioBlob.size) {
+      throw new Error("El servidor devolvió un audio vacío.");
+    }
+
+    status.textContent = "Preparando video y voz...";
 
     audioContext = new AudioContext();
-
     await audioContext.resume();
 
     const audioBuffer = await audioContext.decodeAudioData(
-      await audioFile.arrayBuffer()
+      await audioBlob.arrayBuffer()
     );
 
     if (audioBuffer.duration > DURACION + 0.5) {
-      throw new Error("El audio dura más de 26 segundos.");
+      throw new Error("La voz dura más de 26 segundos.");
     }
 
     canvasStream = c.captureStream(30);
@@ -245,8 +281,8 @@ btn.addEventListener("click", async () => {
     };
 
     rec.onerror = () => {
-      status.textContent = "Error durante la grabación.";
       cleanup();
+      status.textContent = "Error durante la grabación.";
       btn.disabled = false;
     };
 
@@ -273,36 +309,12 @@ btn.addEventListener("click", async () => {
       link.hidden = false;
 
       status.textContent =
-        "Video con voz listo. Reprodúcelo antes de descargar.";
+        "¡Video con voz automática listo! Reprodúcelo antes de descargar.";
 
       btn.disabled = false;
     };
 
-    function cleanup() {
-      if (stopped) return;
-      stopped = true;
-
-      recording = false;
-
-      if (rafIdLocal) {
-        cancelAnimationFrame(rafIdLocal);
-      }
-
-      if (canvasStream) {
-        canvasStream.getTracks().forEach(track => track.stop());
-      }
-
-      if (mixedStream) {
-        mixedStream.getTracks().forEach(track => track.stop());
-      }
-
-      if (audioContext && audioContext.state !== "closed") {
-        audioContext.close();
-      }
-    }
-
     recording = true;
-
     let start = 0;
 
     function tick(now) {
@@ -311,7 +323,6 @@ btn.addEventListener("click", async () => {
       if (!start) start = now;
 
       const elapsed = (now - start) / 1000;
-
       draw(elapsed);
 
       const videoTrack = canvasStream.getVideoTracks()[0];
@@ -325,30 +336,17 @@ btn.addEventListener("click", async () => {
         return;
       }
 
-      rafIdLocal = requestAnimationFrame(tick);
+      rafId = requestAnimationFrame(tick);
     }
 
     rec.start(250);
-
     source.start(0);
 
     status.textContent = "Grabando video y voz durante 26 segundos...";
-
-    rafIdLocal = requestAnimationFrame(tick);
+    rafId = requestAnimationFrame(tick);
 
   } catch (error) {
-    if (mixedStream) {
-      mixedStream.getTracks().forEach(track => track.stop());
-    }
-
-    if (canvasStream) {
-      canvasStream.getTracks().forEach(track => track.stop());
-    }
-
-    if (audioContext && audioContext.state !== "closed") {
-      await audioContext.close();
-    }
-
+    cleanup();
     status.textContent = "No se pudo generar: " + error.message;
     btn.disabled = false;
   }
