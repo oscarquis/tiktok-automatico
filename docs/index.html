@@ -6,6 +6,7 @@
 <label>Compra (Bs)<input id="compra" type="number" min="0.0001" step="0.0001" placeholder="Ej. 0.0850"></label>
 <label>Venta (Bs)<input id="venta" type="number" min="0.0001" step="0.0001" placeholder="Ej. 0.0900"></label>
 <label>Fondo opcional<input id="fondo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+  <label>Voz en off (MP3)<input id="audio" type="file" accept="audio/mpeg,audio/mp3"></label>
 <button id="generar">GENERAR VIDEO</button><p id="estado">Completa los precios para comenzar.</p></section>
 <section class="card"><h2>2. Vista previa y descarga</h2><canvas id="lienzo" width="720" height="1280"></canvas><video id="video" controls playsinline hidden></video><a id="descargar" hidden download="cotizacion.webm">DESCARGAR VIDEO</a><p class="nota">Esta versión inicial genera WebM en el navegador. La voz automática y MP4 se añadirán después de probar compatibilidad.</p></section>
 <footer>Versión de prueba · GitHub Pages</footer></main><script src="app.js"></script></body></html>
