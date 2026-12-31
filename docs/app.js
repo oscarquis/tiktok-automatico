@@ -342,34 +342,71 @@ btn.addEventListener("click", async () => {
       btn.disabled = false;
     };
 
-    rec.onstop = () => {
-      cleanup();
+rec.onstop = async () => {
+  cleanup();
 
-      const blob = new Blob(chunks, {
-        type: rec.mimeType || "video/webm"
-      });
+  try {
+    const blob = new Blob(chunks, {
+      type: rec.mimeType || "video/webm"
+    });
 
-      if (blob.size < 50000) {
-        status.textContent = "El video quedó demasiado pequeño.";
-        btn.disabled = false;
-        return;
-      }
+    if (blob.size < 50000) {
+      throw new Error("El video quedó demasiado pequeño.");
+    }
 
-      if (oldURL) URL.revokeObjectURL(oldURL);
+    status.textContent = "Convirtiendo video a MP4 compatible con TikTok...";
 
-      oldURL = URL.createObjectURL(blob);
-      vid.src = oldURL;
-      vid.hidden = false;
+    const form = new FormData();
 
-      link.href = oldURL;
-      link.hidden = false;
-      shareTikTok.hidden = false;
+    form.append(
+      "video",
+      new File([blob], "video.webm", {
+        type: "video/webm"
+      })
+    );
 
-      status.textContent =
-        "¡Video con voz automática listo! Reprodúcelo antes de descargar.";
+    const response = await fetch(API_CONVERTIR, {
+      method: "POST",
+      body: form
+    });
 
-      btn.disabled = false;
-    };
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.detail || "No se pudo convertir el video.");
+    }
+
+    const mp4 = await response.blob();
+
+    if (!mp4.size) {
+      throw new Error("El servidor devolvió un MP4 vacío.");
+    }
+
+    if (oldURL) URL.revokeObjectURL(oldURL);
+
+    oldURL = URL.createObjectURL(
+      new Blob([mp4], { type: "video/mp4" })
+    );
+
+    vid.src = oldURL;
+    vid.hidden = false;
+
+    link.href = oldURL;
+    link.download = "cotizacion-tiktok.mp4";
+    link.hidden = false;
+
+    shareTikTok.hidden = false;
+
+    status.textContent =
+      "¡Video MP4 con sonido listo! Reprodúcelo antes de compartir.";
+
+  } catch (error) {
+    status.textContent = "Error: " + error.message;
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+
 
     recording = true;
     let start = 0;
