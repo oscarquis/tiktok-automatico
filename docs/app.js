@@ -236,6 +236,7 @@ btn.addEventListener("click", async () => {
 
   btn.disabled = true;
   link.hidden = true;
+  shareTikTok.hidden = true;
   vid.hidden = true;
 
   let audioContext;
@@ -362,6 +363,7 @@ btn.addEventListener("click", async () => {
 
       link.href = oldURL;
       link.hidden = false;
+      shareTikTok.hidden = false;
 
       status.textContent =
         "¡Video con voz automática listo! Reprodúcelo antes de descargar.";
