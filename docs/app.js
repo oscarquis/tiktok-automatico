@@ -43,7 +43,7 @@ shareTikTok.addEventListener("click", async () => {
 });
 
 const API_VOZ = "https://tiktok-voz-api.onrender.com/voz";
-
+const API_CONVERTIR = "https://tiktok-voz-api.onrender.com/convertir";
 const DURACION = 26;
 
 let image = null;
