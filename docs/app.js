@@ -51,111 +51,106 @@ function rr(a, b, w, h, r) {
   x.roundRect(a, b, w, h, r);
 }
 
-function card(y, t, v, color) {
+function card(cx, y, t, v, elapsed, appearAt) {
+  const p = Math.max(0, Math.min(1, (elapsed - appearAt) / 0.5));
+  if (p <= 0) return;
+
+  const scale = 0.85 + 0.15 * p;
+  const w = 295 * scale;
+  const h = 210 * scale;
+  const left = cx - w / 2;
+  const top = y - h / 2;
+
   x.save();
+  x.globalAlpha = p;
 
-  // Sombra exterior
-  x.shadowColor = color;
-  x.shadowBlur = 25;
-
-  // Tarjeta oscura
-  x.fillStyle = "#101e32";
-  rr(65, y, 590, 205, 25);
+  x.fillStyle = "#1e293b";
+  rr(left, top, w, h, 4);
   x.fill();
 
-  x.shadowBlur = 0;
-
-  // Borde luminoso
-  x.strokeStyle = color;
-  x.lineWidth = 3;
-  rr(65, y, 590, 205, 25);
-  x.stroke();
-
-  // Línea decorativa superior
-  x.fillStyle = color;
-  rr(90, y + 15, 540, 5, 3);
-  x.fill();
-
-  // Título
   x.textAlign = "center";
-  x.fillStyle = color;
-  x.font = "bold 38px Arial";
-  x.fillText(t, 360, y + 75);
+  x.font = "40px Arial";
+  x.lineWidth = 4;
+  x.strokeStyle = "#000000";
+  x.fillStyle = "#94a3b8";
+  x.strokeText(t, cx, top + 58);
+  x.fillText(t, cx, top + 58);
 
-  // Precio
+  x.font = "bold 56px Arial";
   x.fillStyle = "#ffffff";
-  x.font = "bold 78px Arial";
-  x.fillText(v, 360, y + 165);
+  x.strokeText("Bs " + v, cx, top + 145);
+  x.fillText("Bs " + v, cx, top + 145);
 
   x.restore();
 }
 
-function draw(elapsed = 1) {
+function draw(elapsed = 10) {
   const w = 720;
   const h = 1280;
-  const g = x.createLinearGradient(0, 0, w, h);
 
-  g.addColorStop(0, "#071a32");
-  g.addColorStop(1, "#123e56");
-
-  x.fillStyle = g;
+  // Fondo
+  x.fillStyle = "#101827";
   x.fillRect(0, 0, w, h);
 
   if (image) {
     const s = Math.max(w / image.width, h / image.height);
-    x.globalAlpha = 0.28;
-    x.drawImage(
-      image,
-      (w - image.width * s) / 2,
-      (h - image.height * s) / 2,
-      image.width * s,
-      image.height * s
-    );
-    x.globalAlpha = 1;
-    x.fillStyle = "#03101dcc";
+    const iw = image.width * s;
+    const ih = image.height * s;
+
+    x.drawImage(image, (w - iw) / 2, (h - ih) / 2, iw, ih);
+
+    x.fillStyle = "rgba(0,0,0,0.25)";
     x.fillRect(0, 0, w, h);
   }
 
+  // Título
   x.textAlign = "center";
-  x.fillStyle = "#67e8f9";
-  x.font = "bold 30px Arial";
-  x.fillText("DÓLAR EN VIVO", 360, 115);
+  x.font = "bold 56px Arial";
+  x.lineWidth = 8;
+  x.strokeStyle = "#000000";
+  x.fillStyle = "#ffffff";
+  x.strokeText("COTIZACIÓN DEL DÍA", 360, 300);
+  x.fillText("COTIZACIÓN DEL DÍA", 360, 300);
 
-  x.fillStyle = "white";
+  // Fecha
+  x.font = "bold 42px Arial";
+  x.fillStyle = "#38bdf8";
+  x.strokeText(dateText(), 360, 395);
+  x.fillText(dateText(), 360, 395);
+
+  // Separador
+  x.fillStyle = "#64748b";
+  x.fillRect(55, 500, 610, 2);
+
+  // Bandera argentina y moneda
+  flagAR(75, 555);
+
   x.font = "bold 52px Arial";
-  x.fillText("COTIZACIÓN DEL DÍA", 360, 220);
+  x.fillStyle = "#ffffff";
+  x.fillText("PESO ARGENTINO", 405, 610);
 
-  x.fillStyle = "#cbd5e1";
-  x.font = "25px Arial";
-  x.fillText(dateText(), 360, 275);
+  // Tarjetas de compra y venta
+  card(202.5, 755, "COMPRA", buy.value || "—", elapsed, 0);
+  card(517.5, 755, "VENTA", sell.value || "—", elapsed, 0);
 
-  flagAR(225, 350);
-  flagBO(395, 350);
+  // Texto inferior
+  x.textAlign = "center";
+  x.font = "32px Arial";
+  x.fillStyle = "#ffffff";
+  x.fillText("Cotización frente al boliviano", 330, 920);
 
-  x.fillStyle = "white";
-  x.font = "bold 25px Arial";
-  x.fillText("PESO ARGENTINO", 360, 485);
+  // Bandera boliviana
+  flagBO(625, 895);
 
-  const slide = (1 - Math.min(1, elapsed / 1.2)) * 90;
+  x.font = "bold 30px Arial";
+  x.fillStyle = "#38bdf8";
+  x.fillText("DÓLAR EN VIVO", 360, 1050);
 
-  x.save();
-  x.translate(0, slide);
-  card(555, "COMPRA", buy.value || "—", "#0f9f6e");
-  card(800, "VENTA", sell.value || "—", "#2563eb");
-  x.restore();
-
-  x.fillStyle = "#cbd5e1";
-  x.font = "24px Arial";
-  x.fillText("Valores expresados en bolivianos (Bs)", 360, 1090);
-
-  x.fillStyle = "white";
-  x.font = "bold 25px Arial";
-  x.fillText("ARGENTINA  •  BOLIVIA", 360, 1160);
-
-  x.fillStyle = "#94a3b8";
-  x.font = "20px Arial";
-  x.fillText("Consulta la cotización antes de operar", 360, 1210);
+  x.font = "bold 30px Arial";
+  x.fillStyle = "#ffffff";
+  x.fillText("SE REALIZAN TRANSFERENCIAS", 360, 1120);
 }
+
 
 function preview() {
   draw(2);
