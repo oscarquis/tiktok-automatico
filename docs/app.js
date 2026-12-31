@@ -7,6 +7,41 @@ const status = document.querySelector("#estado");
 const btn = document.querySelector("#generar");
 const vid = document.querySelector("#video");
 const link = document.querySelector("#descargar");
+const shareTikTok = document.querySelector("#compartirTikTok");
+
+shareTikTok.addEventListener("click", async () => {
+  try {
+    if (!oldURL) {
+      status.textContent = "Primero debes generar el video.";
+      return;
+    }
+
+    const response = await fetch(oldURL);
+    const blob = await response.blob();
+
+    const file = new File(
+      [blob],
+      "cotizacion-tiktok.webm",
+      { type: "video/webm" }
+    );
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        files: [file],
+        title: "Cotización del día",
+        text: "Cotización Argentina - Bolivia"
+      });
+    } else {
+      status.textContent =
+        "Tu navegador no permite compartir el video. Descárgalo y súbelo a TikTok.";
+    }
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      status.textContent = "No se pudo compartir. Descarga el video.";
+    }
+  }
+});
+
 const API_VOZ = "https://tiktok-voz-api.onrender.com/voz";
 
 const DURACION = 26;
