@@ -52,16 +52,42 @@ function rr(a, b, w, h, r) {
 }
 
 function card(y, t, v, color) {
-  x.fillStyle = "#f8fafc";
-  rr(95, y, 530, 205, 25);
+  x.save();
+
+  // Sombra exterior
+  x.shadowColor = color;
+  x.shadowBlur = 25;
+
+  // Tarjeta oscura
+  x.fillStyle = "#101e32";
+  rr(65, y, 590, 205, 25);
   x.fill();
+
+  x.shadowBlur = 0;
+
+  // Borde luminoso
+  x.strokeStyle = color;
+  x.lineWidth = 3;
+  rr(65, y, 590, 205, 25);
+  x.stroke();
+
+  // Línea decorativa superior
+  x.fillStyle = color;
+  rr(90, y + 15, 540, 5, 3);
+  x.fill();
+
+  // Título
   x.textAlign = "center";
   x.fillStyle = color;
-  x.font = "bold 34px Arial";
-  x.fillText(t, 360, y + 65);
-  x.fillStyle = "#0f172a";
-  x.font = "bold 76px Arial";
-  x.fillText(v, 360, y + 155);
+  x.font = "bold 38px Arial";
+  x.fillText(t, 360, y + 75);
+
+  // Precio
+  x.fillStyle = "#ffffff";
+  x.font = "bold 78px Arial";
+  x.fillText(v, 360, y + 165);
+
+  x.restore();
 }
 
 function draw(elapsed = 1) {
