@@ -1,4 +1,4 @@
-require("dotenv").config();
+9require("dotenv").config();
 
 const express = require("express");
 const path = require("path");
@@ -108,7 +108,7 @@ video{width:100%;margin-top:15px;border-radius:12px}
 <p class="sub">Panel de administración</p>
 
 <div class="sec">
-<h3>1. Cotización del dia</h3>
+<h3>1. Cotización del dia.</h3>
 <form id="formulario">
 <label>Precio de compra (Bs)</label>
 <input name="compra" type="number" min="0.0001" step="0.0001" required>
