@@ -21,8 +21,9 @@ shareTikTok.addEventListener("click", async () => {
 
     const file = new File(
       [blob],
-      "cotizacion-tiktok.webm",
-      { type: "video/webm" }
+      "cotizacion-tiktok.mp4",
+{ type: "video/mp4" }
+      
     );
 
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
